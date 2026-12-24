@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Special Surprise ❤️</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ background:#030303;color:white;overflow:hidden;
+ font-family:Arial,sans-serif;
+}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro{
+ position:absolute;inset:0;z-index:5;
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;background:#030303;
+ text-align:center;padding:20px;
+}
+#typed{
+ color:#00ff91;font:bold clamp(23px,6vw,43px) monospace;
+ text-shadow:0 0 18px #00ff91;min-height:55px;
+}
+.cursor{color:#00ff91;animation:blink .7s infinite}
+@keyframes blink{50%{opacity:0}}
+#stage{display:none;position:absolute;inset:0}
+#art{
+ position:absolute;left:50%;top:50%;
+ width:min(92vw,480px);
+ height:min(112vw,560px);
+ transform:translate(-50%,-50%) scale(.2);
+ opacity:0;
+ filter:drop-shadow(0 0 15px #ff4e9b);
+}
+#final{
+ position:absolute;inset:0;display:flex;
+ flex-direction:column;align-items:center;
+ justify-content:center;text-align:center;
+ opacity:0;
+}
+#final h1{
+ font-size:clamp(38px,10vw,76px);
+ color:#ff4d9d;
+ text-shadow:0 0 20px #ff1684,0 0 50px #ff1684;
+}
+#final p{font-size:clamp(23px,6vw,38px);margin-top:18px}
+</style>
+</head>
+
+<body>
+
+<audio id="music" loop preload="auto">
+ <source src="love-song.mp3" type="audio/mpeg">
+</audio>
+
+<div id="intro">
+ <div id="typed"></div>
+ <div class="cursor">|</div>
+</div>
+
+<div id="stage">
+ <canvas id="bg"></canvas>
+ <canvas id="art" width="900" height="1100"></canvas>
+
+ <div id="final">
+  <h1>FUCK YOU</h1>
+  <p>OOH YEAAH! ❤️</p>
+ </div>
+</div>
+
+<script>
+// MUSIC
+const music=document.getElementById("music");
+music.volume=.8;
+
+function startMusic(){
+ if(music.paused) music.play().catch(()=>{});
+}
+startMusic();
+document.addEventListener("pointerdown",startMusic,{once:true});
+
+// TYPEWRITER INTRO
+const typed=document.getElementById("typed");
+const words=["FUCK YOU","FUCK U","OOH YEAH","LET'S GO"];
+let wi=0,ci=0,deleting=false;
+
+function typeWriter(){
+ const word=words[wi];
+ typed.textContent=word.substring(0,ci);
+
+ if(!deleting){
+  ci++;
+  if(ci>word.length){
+   deleting=true;
+   setTimeout(typeWriter,650);
+   return;
+  }
+ }else{
+  ci--;
+  if(ci<0){
+   ci=0;
+   deleting=false;
+   wi=(wi+1)%words.length;
+  }
+ }
+ setTimeout(typeWriter,deleting?65:115);
+}
+typeWriter();
+
+// BACKGROUND
+const bg=document.getElementById("bg");
+const bctx=bg.getContext("2d");
+const art=document.getElementById("art");
+const ctx=art.getContext("2d");
+
+let W,H,stars=[];
+function resize(){
+ W=bg.width=innerWidth;
+ H=bg.height=innerHeight;
+}
+resize();
+addEventListener("resize",resize);
+
+for(let i=0;i<100;i++){
+ stars.push({
+  x:Math.random()*innerWidth,
+  y:Math.random()*innerHeight,
+  s:Math.random()*2+.5,
+  v:Math.random()*.7+.2
+ });
+}
+
+function drawBackground(){
+ bctx.clearRect(0,0,W,H);
+ stars.forEach(p=>{
+  p.y-=p.v;
+  if(p.y<0){p.y=H;p.x=Math.random()*W}
+  bctx.fillStyle="rgba(255,80,160,.7)";
+  bctx.beginPath();
+  bctx.arc(p.x,p.y,p.s,0,Math.PI*2);
+  bctx.fill();
+ });
+}
+
+// EMOJI TYPOGRAPHY ENGINE
+const emoji="💩";
+const points=[];
+
+function createBigEmojiPoints(){
+ points.length=0;
+
+ const step=13;
+ for(let y=100;y<1000;y+=step){
+  for(let x=100;x<800;x+=step){
+
+   const nx=(x-450)/310;
+   const ny=(y-550)/410;
+
+   // Main rounded bottom
+   const bottom=(nx*nx+
+      Math.pow((ny-.25)/.78,2))<1;
+
+   // Tapered upper swirl
+   const top=(ny<-.15&&ny>-.96&&
+      Math.abs(nx)<.43*(1-(Math.abs(ny)-.15)*.9));
+
+   if(bottom||top){
+    points.push({x,y});
+   }
+  }
+ }
+}
+createBigEmojiPoints();
+
+// PHOTO EMOJI TYPOGRAPHY
+const photo=new Image();
+let photoReady=false;
+let photoPoints=[];
+
+photo.onload=()=>{
+ const cols=220,rows=270;
+ const temp=document.createElement("canvas");
+ temp.width=cols;
+ temp.height=rows;
+ const tc=temp.getContext("2d");
+
+ const scale=Math.max(cols/photo.width,rows/photo.height);
+ const sw=cols/scale,sh=rows/scale;
+
+ tc.drawImage(
+  photo,
+  (photo.width-sw)/2,
+  (photo.height-sh)/2,
+  sw,sh,0,0,cols,rows
+ );
+
+ const pixels=tc.getImageData(0,0,cols,rows).data;
+ photoPoints=[];
+
+ const sx=900/cols;
+ const sy=1100/rows;
+
+ for(let y=0;y<rows;y++){
+  for(let x=0;x<cols;x++){
+   const i=(y*cols+x)*4;
+   const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+
+   const brightness=(r*.299+g*.587+b*.114)/255;
+
+   photoPoints.push({
+    x:x*sx+sx/2,
+    y:y*sy+sy/2,
+    alpha:.32+brightness*.68
+   });
+  }
+ }
+ photoReady=true;
+};
+
+photo.src="compressed_1798117697562.pg";
+
+// ANIMATED EMOJI ASSEMBLY
+let animationStart=performance.now();
+
+function drawEmojiAssembly(progress){
+ ctx.clearRect(0,0,900,1100);
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+ ctx.font="13px Arial";
+
+ const count=Math.floor(points.length*progress);
+
+ for(let i=0;i<count;i++){
+  const p=points[i];
+  const delay=(i%17)*.003;
+  const local=Math.max(0,Math.min(1,(progress-delay)*1.5));
+
+  const startX=(i*137)%900;
+  const startY=(i*251)%1100;
+
+  const x=startX+(p.x-startX)*local;
+  const y=startY+(p.y-startY)*local;
+
+  ctx.fillText(emoji,x,y);
+ }
+}
+
+function drawPhoto(progress){
+ ctx.clearRect(0,0,900,1100);
+ if(!photoReady)return;
+
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+ ctx.font="12px Arial";
+
+ const count=Math.floor(photoPoints.length*progress);
+
+ for(let i=0;i<count;i++){
+  const p=photoPoints[i];
+  ctx.globalAlpha=p.alpha;
+  ctx.fillText(emoji,p.x,p.y);
+ }
+ ctx.globalAlpha=1;
+}
+
+// MAIN TIMELINE
+const intro=document.getElementById("intro");
+const stage=document.getElementById("stage");
+const final=document.getElementById("final");
+
+function animate(now){
+ const t=(now-animationStart)/1000;
+
+ drawBackground();
+
+ if(t<6){
+  intro.style.display="flex";
+  stage.style.display="none";
+ }
+
+ else{
+  intro.style.display="none";
+  stage.style.display="block";
+ }
+
+ // FIRST: BIG EMOJI ASSEMBLES FROM SMALL EMOJIS
+ if(t>=6&&t<14){
+  const p=Math.min(1,(t-6)/5);
+  drawEmojiAssembly(p);
+  art.style.opacity=1;
+  art.style.transform="translate(-50%,-50%) scale(1)";
+ }
+
+ // SECOND: PHOTO ASSEMBLES FROM SMALL EMOJIS
+ if(t>=14&&t<22){
+  const p=Math.min(1,(t-14)/6);
+  drawPhoto(p);
+  art.style.opacity=photoReady?1:0;
+  const zoom=.2+Math.min(1,(t-14)/8)*.8;
+  art.style.transform=
+   `translate(-50%,-50%) scale(${zoom})`;
+ }
+
+ if(t>=22&&t<23){
+  art.style.opacity=photoReady?1:0;
+  art.style.transform=
+   "translate(-50%,-50%) scale(1.08)";
+ }
+
+ if(t>=23&&t<27){
+  art.style.opacity=0;
+  final.style.opacity=Math.min(1,(t-23)*1.5);
+ }
+
+ if(t>=27){
+  animationStart=now;
+  art.style.opacity=0;
+  final.style.opacity=0;
+ }
+
+ requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
