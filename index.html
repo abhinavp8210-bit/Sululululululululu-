@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,29 +8,60 @@
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
+
 body{
- background:#030303;color:white;overflow:hidden;
+ background:#030303;
+ color:white;
+ overflow:hidden;
  font-family:Arial,sans-serif;
 }
-canvas{position:absolute;inset:0;width:100%;height:100%}
+
+canvas{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+}
 
 #intro{
- position:absolute;inset:0;z-index:5;
- display:flex;align-items:center;justify-content:center;
- flex-direction:column;background:#030303;
- text-align:center;padding:20px;
+ position:absolute;
+ inset:0;
+ z-index:5;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ background:#030303;
+ text-align:center;
+ padding:20px;
 }
-#typed{
- color:#00ff91;font:bold clamp(23px,6vw,43px) monospace;
- text-shadow:0 0 18px #00ff91;min-height:55px;
-}
-.cursor{color:#00ff91;animation:blink .7s infinite}
-@keyframes blink{50%{opacity:0}}
 
-#stage{display:none;position:absolute;inset:0}
+#typed{
+ color:#00ff91;
+ font:bold clamp(23px,6vw,43px) monospace;
+ text-shadow:0 0 18px #00ff91;
+ min-height:55px;
+}
+
+.cursor{
+ color:#00ff91;
+ animation:blink .7s infinite;
+}
+
+@keyframes blink{
+ 50%{opacity:0}
+}
+
+#stage{
+ display:none;
+ position:absolute;
+ inset:0;
+}
 
 #art{
- position:absolute;left:50%;top:50%;
+ position:absolute;
+ left:50%;
+ top:50%;
  width:min(92vw,480px);
  height:min(112vw,560px);
  transform:translate(-50%,-50%) scale(.2);
@@ -38,17 +70,26 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 }
 
 #final{
- position:absolute;inset:0;display:flex;
- flex-direction:column;align-items:center;
- justify-content:center;text-align:center;
+ position:absolute;
+ inset:0;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
  opacity:0;
 }
+
 #final h1{
  font-size:clamp(38px,10vw,76px);
  color:#ff4d9d;
  text-shadow:0 0 20px #ff1684,0 0 50px #ff1684;
 }
-#final p{font-size:clamp(23px,6vw,38px);margin-top:18px}
+
+#final p{
+ font-size:clamp(23px,6vw,38px);
+ margin-top:18px;
+}
 </style>
 </head>
 
@@ -83,21 +124,25 @@ let musicStarted=false;
 
 async function startMusic(){
  if(musicStarted)return;
-
  try{
   await music.play();
   musicStarted=true;
  }catch(e){
-  console.log("Music waiting for user interaction");
+  console.log("Tap to start music");
  }
 }
 
 document.addEventListener("pointerdown",startMusic);
-document.addEventListener("touchstart",startMusic,{passive:true});
 
-// TYPEWRITER INTRO
+// TYPEWRITER
 const typed=document.getElementById("typed");
-const words=["FUCK YOU","FUCK U","OOH YEAH","LET'S GO"];
+
+const words=[
+ "FUCK YOU",
+ "FUCK U",
+ "OOH YEAH",
+ "LET'S GO"
+];
 
 let wi=0,ci=0,deleting=false;
 
@@ -138,6 +183,7 @@ function resize(){
  W=bg.width=innerWidth;
  H=bg.height=innerHeight;
 }
+
 resize();
 addEventListener("resize",resize);
 
@@ -155,7 +201,6 @@ function drawBackground(){
 
  stars.forEach(p=>{
   p.y-=p.v;
-
   if(p.y<0){
    p.y=H;
    p.x=Math.random()*W;
@@ -168,13 +213,11 @@ function drawBackground(){
  });
 }
 
-// EMOJI TYPOGRAPHY ENGINE
+// BIG EMOJI TYPOGRAPHY
 const emoji="💩";
 const points=[];
 
 function createBigEmojiPoints(){
- points.length=0;
-
  const step=13;
 
  for(let y=100;y<1000;y+=step){
@@ -195,25 +238,29 @@ function createBigEmojiPoints(){
   }
  }
 }
+
 createBigEmojiPoints();
 
-// PHOTO EMOJI TYPOGRAPHY
+// PHOTO TYPOGRAPHY - HIGH DETAIL
 const photo=new Image();
-
 let photoReady=false;
-let photoError=false;
 let photoPoints=[];
 
 photo.onload=()=>{
- const cols=220,rows=270;
+
+ const cols=450;
+ const rows=550;
 
  const temp=document.createElement("canvas");
  temp.width=cols;
  temp.height=rows;
 
- const tc=temp.getContext("2d");
+ const tc=temp.getContext("2d",{willReadFrequently:true});
 
- const scale=Math.max(cols/photo.width,rows/photo.height);
+ const scale=Math.max(
+  cols/photo.width,
+  rows/photo.height
+ );
 
  const sw=cols/scale;
  const sh=rows/scale;
@@ -222,18 +269,21 @@ photo.onload=()=>{
   photo,
   (photo.width-sw)/2,
   (photo.height-sh)/2,
-  sw,sh,0,0,cols,rows
+  sw,sh,
+  0,0,cols,rows
  );
 
- const pixels=tc.getImageData(0,0,cols,rows).data;
+ const pixels=tc.getImageData(
+  0,0,cols,rows
+ ).data;
 
  photoPoints=[];
 
  const sx=900/cols;
  const sy=1100/rows;
 
- for(let y=0;y<rows;y++){
-  for(let x=0;x<cols;x++){
+ for(let y=0;y<rows;y+=2){
+  for(let x=0;x<cols;x+=2){
 
    const i=(y*cols+x)*4;
 
@@ -241,12 +291,11 @@ photo.onload=()=>{
    const g=pixels[i+1];
    const b=pixels[i+2];
 
-   const brightness=(r*.299+g*.587+b*.114)/255;
-
    photoPoints.push({
     x:x*sx+sx/2,
     y:y*sy+sy/2,
-    alpha:.32+brightness*.68
+    color:`rgb(${r},${g},${b})`,
+    alpha:pixels[i+3]/255
    });
   }
  }
@@ -255,15 +304,14 @@ photo.onload=()=>{
 };
 
 photo.onerror=()=>{
- photoError=true;
- console.error("Photo not found. Check JPG filename.");
+ console.error("Photo file not found!");
 };
 
-// CORRECT PHOTO FILE NAME
 photo.src="./compressed_1798117697562.jpg";
 
-// ANIMATED EMOJI ASSEMBLY
+// EMOJI ASSEMBLY
 function drawEmojiAssembly(progress){
+
  ctx.clearRect(0,0,900,1100);
 
  ctx.textAlign="center";
@@ -293,7 +341,7 @@ function drawEmojiAssembly(progress){
  }
 }
 
-// PHOTO EMOJI ASSEMBLY
+// PHOTO EMOJI TYPOGRAPHY
 function drawPhoto(progress){
 
  ctx.clearRect(0,0,900,1100);
@@ -302,7 +350,7 @@ function drawPhoto(progress){
 
  ctx.textAlign="center";
  ctx.textBaseline="middle";
- ctx.font="12px Arial";
+ ctx.font="7px Arial";
 
  const count=Math.floor(photoPoints.length*progress);
 
@@ -311,6 +359,7 @@ function drawPhoto(progress){
   const p=photoPoints[i];
 
   ctx.globalAlpha=p.alpha;
+  ctx.fillStyle=p.color;
 
   ctx.fillText(emoji,p.x,p.y);
  }
@@ -318,7 +367,7 @@ function drawPhoto(progress){
  ctx.globalAlpha=1;
 }
 
-// MAIN TIMELINE
+// TIMELINE
 const intro=document.getElementById("intro");
 const stage=document.getElementById("stage");
 const final=document.getElementById("final");
@@ -339,7 +388,7 @@ function animate(now){
   stage.style.display="block";
  }
 
- // FIRST: BIG EMOJI
+ // BIG EMOJI
  if(t>=6&&t<14){
 
   const p=Math.min(1,(t-6)/5);
@@ -347,12 +396,11 @@ function animate(now){
   drawEmojiAssembly(p);
 
   art.style.opacity=1;
-
   art.style.transform=
    "translate(-50%,-50%) scale(1)";
  }
 
- // SECOND: PHOTO
+ // PHOTO REVEAL
  if(t>=14&&t<22){
 
   const p=Math.min(1,(t-14)/6);
@@ -370,7 +418,7 @@ function animate(now){
    `translate(-50%,-50%) scale(${zoom})`;
  }
 
- // PHOTO FINAL HOLD
+ // PHOTO FINAL ZOOM
  if(t>=22&&t<23){
 
   if(photoReady){
@@ -380,11 +428,10 @@ function animate(now){
   }
  }
 
- // FINAL MESSAGE
+ // FINAL TEXT
  if(t>=23&&t<27){
 
   art.style.opacity=0;
-
   final.style.opacity=Math.min(1,(t-23)*1.5);
  }
 
@@ -392,7 +439,6 @@ function animate(now){
  if(t>=27){
 
   animationStart=now;
-
   art.style.opacity=0;
   final.style.opacity=0;
  }
